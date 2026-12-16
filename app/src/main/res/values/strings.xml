@@ -28,10 +28,10 @@
     <string name="section_language">Language</string>
     <string name="language_system">System default</string>
     <string name="section_about">About</string>
-    <string name="about_created_by">Created by Fikri Ardyant</string>
+    <string name="about_created_by">Created by @fikriardyant</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_built_with">Built with Kotlin · Jetpack Compose · Material 3</string>
-    <string name="about_copyright">© 2026 Fikri Ardyant</string>
+    <string name="about_copyright">© 2026 @fikriardyant</string>
     <string name="about_github">GitHub</string>
     <string name="close">Close</string>
 
@@ -64,4 +64,15 @@
     <string name="msg_export_success">Exported %1$d profiles</string>
     <string name="msg_export_failed">Export failed: %1$s</string>
     <string name="msg_error_detail">Error: %1$s</string>
+    <string name="tab_speed">Speed Test</string>
+    <string name="speed_description">Measure your connection latency, download and upload speed.</string>
+    <string name="ping">Ping</string>
+    <string name="download">Download</string>
+    <string name="upload">Upload</string>
+    <string name="start_test">Start Test</string>
+    <string name="cancel_test">Cancel</string>
+    <string name="ping_details">Min %1$s · Max %2$s · Jitter %3$s</string>
+    <string name="msg_speed_done">Speed test complete</string>
+    <string name="msg_speed_cancelled">Speed test cancelled</string>
+    <string name="msg_speed_failed">Speed test failed: %1$s</string>
 </resources>

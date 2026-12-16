@@ -24,10 +24,10 @@
     <string name="section_language">Idioma</string>
     <string name="language_system">Predeterminado del sistema</string>
     <string name="section_about">Acerca de</string>
-    <string name="about_created_by">Creado por Fikri Ardyant</string>
+    <string name="about_created_by">Creado por @fikriardyant</string>
     <string name="about_version">Versión %1$s</string>
     <string name="about_built_with">Hecho con Kotlin · Jetpack Compose · Material 3</string>
-    <string name="about_copyright">© 2026 Fikri Ardyant</string>
+    <string name="about_copyright">© 2026 @fikriardyant</string>
     <string name="about_github">GitHub</string>
     <string name="close">Cerrar</string>
     <string name="profiles_empty">Aún no hay perfiles MAC guardados. Toca «Nuevo perfil» para crear uno o importa un archivo .db.</string>
@@ -57,4 +57,15 @@
     <string name="msg_export_success">%1$d perfiles exportados</string>
     <string name="msg_export_failed">Error al exportar: %1$s</string>
     <string name="msg_error_detail">Error: %1$s</string>
+    <string name="tab_speed">Prueba de velocidad</string>
+    <string name="speed_description">Mide la latencia, la velocidad de descarga y de subida de tu conexión.</string>
+    <string name="ping">Ping</string>
+    <string name="download">Descarga</string>
+    <string name="upload">Subida</string>
+    <string name="start_test">Iniciar prueba</string>
+    <string name="cancel_test">Cancelar</string>
+    <string name="ping_details">Mín %1$s · Máx %2$s · Fluctuación %3$s</string>
+    <string name="msg_speed_done">Prueba de velocidad completada</string>
+    <string name="msg_speed_cancelled">Prueba de velocidad cancelada</string>
+    <string name="msg_speed_failed">Error en la prueba de velocidad: %1$s</string>
 </resources>

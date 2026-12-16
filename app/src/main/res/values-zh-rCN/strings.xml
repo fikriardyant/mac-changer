@@ -24,10 +24,10 @@
     <string name="section_language">语言</string>
     <string name="language_system">跟随系统默认</string>
     <string name="section_about">关于</string>
-    <string name="about_created_by">由 Fikri Ardyant 创建</string>
+    <string name="about_created_by">由 @fikriardyant 创建</string>
     <string name="about_version">版本 %1$s</string>
     <string name="about_built_with">使用 Kotlin · Jetpack Compose · Material 3 构建</string>
-    <string name="about_copyright">© 2026 Fikri Ardyant</string>
+    <string name="about_copyright">© 2026 @fikriardyant</string>
     <string name="about_github">GitHub</string>
     <string name="close">关闭</string>
     <string name="profiles_empty">尚无保存的 MAC 配置文件。点按“新建配置文件”创建，或导入 .db 文件。</string>
@@ -57,4 +57,15 @@
     <string name="msg_export_success">已导出 %1$d 个配置文件</string>
     <string name="msg_export_failed">导出失败：%1$s</string>
     <string name="msg_error_detail">错误：%1$s</string>
+    <string name="tab_speed">测速</string>
+    <string name="speed_description">测量你的连接延迟、下载和上传速度。</string>
+    <string name="ping">延迟</string>
+    <string name="download">下载</string>
+    <string name="upload">上传</string>
+    <string name="start_test">开始测试</string>
+    <string name="cancel_test">取消</string>
+    <string name="ping_details">最低 %1$s · 最高 %2$s · 抖动 %3$s</string>
+    <string name="msg_speed_done">测速完成</string>
+    <string name="msg_speed_cancelled">测速已取消</string>
+    <string name="msg_speed_failed">测速失败：%1$s</string>
 </resources>

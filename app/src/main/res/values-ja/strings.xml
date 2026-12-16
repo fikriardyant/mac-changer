@@ -24,10 +24,10 @@
     <string name="section_language">言語</string>
     <string name="language_system">システムのデフォルト</string>
     <string name="section_about">このアプリについて</string>
-    <string name="about_created_by">Fikri Ardyant による作成</string>
+    <string name="about_created_by">@fikriardyant による作成</string>
     <string name="about_version">バージョン %1$s</string>
     <string name="about_built_with">Kotlin・Jetpack Compose・Material 3 で構築</string>
-    <string name="about_copyright">© 2026 Fikri Ardyant</string>
+    <string name="about_copyright">© 2026 @fikriardyant</string>
     <string name="about_github">GitHub</string>
     <string name="close">閉じる</string>
     <string name="profiles_empty">保存済みのMACプロファイルはまだありません。「新規プロファイル」をタップするか、.dbファイルをインポートしてください。</string>
@@ -57,4 +57,15 @@
     <string name="msg_export_success">%1$d件のプロファイルをエクスポートしました</string>
     <string name="msg_export_failed">エクスポートに失敗しました：%1$s</string>
     <string name="msg_error_detail">エラー：%1$s</string>
+    <string name="tab_speed">スピードテスト</string>
+    <string name="speed_description">接続のレイテンシ、ダウンロード速度、アップロード速度を測定します。</string>
+    <string name="ping">Ping</string>
+    <string name="download">ダウンロード</string>
+    <string name="upload">アップロード</string>
+    <string name="start_test">テストを開始</string>
+    <string name="cancel_test">キャンセル</string>
+    <string name="ping_details">最小 %1$s · 最大 %2$s · ジッター %3$s</string>
+    <string name="msg_speed_done">スピードテストが完了しました</string>
+    <string name="msg_speed_cancelled">スピードテストをキャンセルしました</string>
+    <string name="msg_speed_failed">スピードテストに失敗しました：%1$s</string>
 </resources>

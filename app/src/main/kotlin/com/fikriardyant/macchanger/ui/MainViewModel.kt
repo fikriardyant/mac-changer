@@ -9,6 +9,7 @@ import com.fikriardyant.macchanger.R
 import com.fikriardyant.macchanger.data.AndroidCompatibilityChecker
 import com.fikriardyant.macchanger.data.AppLocaleStore
 import com.fikriardyant.macchanger.data.DeviceDatabaseIO
+import com.fikriardyant.macchanger.data.SpeedTestClient
 import com.fikriardyant.macchanger.data.MacApplyResult
 import com.fikriardyant.macchanger.data.MacSpooferRepository
 import com.fikriardyant.macchanger.data.ProfileRepository
@@ -18,6 +19,7 @@ import com.fikriardyant.macchanger.core.DeviceProfileMapper
 import com.fikriardyant.macchanger.core.MacAddress
 import com.fikriardyant.macchanger.core.MacProfile
 import com.fikriardyant.macchanger.core.NetworkInterfaceInfo
+import com.fikriardyant.macchanger.core.SpeedMath
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -27,7 +29,9 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -49,6 +53,12 @@ data class MainUiState(
     val isApplyingMac: Boolean = false,
     val isImportExportBusy: Boolean = false,
     val appLanguageCode: String = "",
+    val pingStats: SpeedMath.PingStats? = null,
+    val downloadMbps: Double? = null,
+    val uploadMbps: Double? = null,
+    val downloadLiveMbps: Double = 0.0,
+    val uploadLiveMbps: Double = 0.0,
+    val isSpeedTesting: Boolean = false,
     val interfaceError: String? = null
 )
 
@@ -61,6 +71,12 @@ private data class InternalState(
     val isApplyingMac: Boolean = false,
     val isImportExportBusy: Boolean = false,
     val appLanguageCode: String = "",
+    val pingStats: SpeedMath.PingStats? = null,
+    val downloadMbps: Double? = null,
+    val uploadMbps: Double? = null,
+    val downloadLiveMbps: Double = 0.0,
+    val uploadLiveMbps: Double = 0.0,
+    val isSpeedTesting: Boolean = false,
     val interfaceError: String? = null
 )
 
@@ -75,6 +91,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     )
     private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 4)
     val events: SharedFlow<UiEvent> = _events.asSharedFlow()
+
+    private var speedJob: Job? = null
 
     val uiState: StateFlow<MainUiState> = combine(
         internalState,
@@ -94,6 +112,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             isApplyingMac = internal.isApplyingMac,
             isImportExportBusy = internal.isImportExportBusy,
             appLanguageCode = internal.appLanguageCode,
+            pingStats = internal.pingStats,
+            downloadMbps = internal.downloadMbps,
+            uploadMbps = internal.uploadMbps,
+            downloadLiveMbps = internal.downloadLiveMbps,
+            uploadLiveMbps = internal.uploadLiveMbps,
+            isSpeedTesting = internal.isSpeedTesting,
             interfaceError = internal.interfaceError
         )
     }.stateIn(
@@ -273,6 +297,61 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 isCheckingCompatibility = false
             )
         }
+    }
+
+    /** Runs ping → download → upload sequentially, updating live speeds. */
+    fun runSpeedTest() {
+        if (speedJob?.isActive == true) return
+        speedJob = viewModelScope.launch {
+            internalState.value = internalState.value.copy(
+                pingStats = null,
+                downloadMbps = null,
+                uploadMbps = null,
+                downloadLiveMbps = 0.0,
+                uploadLiveMbps = 0.0,
+                isSpeedTesting = true
+            )
+            try {
+                val ping = withContext(Dispatchers.IO) { SpeedTestClient.ping() }
+                internalState.value = internalState.value.copy(pingStats = ping)
+
+                val download = withContext(Dispatchers.IO) {
+                    SpeedTestClient.download { live ->
+                        internalState.value =
+                            internalState.value.copy(downloadLiveMbps = live)
+                    }
+                }
+                internalState.value = internalState.value.copy(
+                    downloadMbps = download,
+                    downloadLiveMbps = download
+                )
+
+                val upload = withContext(Dispatchers.IO) {
+                    SpeedTestClient.upload { live ->
+                        internalState.value =
+                            internalState.value.copy(uploadLiveMbps = live)
+                    }
+                }
+                internalState.value = internalState.value.copy(
+                    uploadMbps = upload,
+                    uploadLiveMbps = upload
+                )
+                _events.tryEmit(UiEvent(R.string.msg_speed_done))
+            } catch (e: CancellationException) {
+                _events.tryEmit(UiEvent(R.string.msg_speed_cancelled))
+                throw e
+            } catch (e: Exception) {
+                _events.tryEmit(
+                    UiEvent(R.string.msg_speed_failed, listOf(e.message ?: ""))
+                )
+            } finally {
+                internalState.value = internalState.value.copy(isSpeedTesting = false)
+            }
+        }
+    }
+
+    fun cancelSpeedTest() {
+        speedJob?.cancel()
     }
 
     /** Persists the in-app language; the Activity recreates itself to apply it. */

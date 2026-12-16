@@ -24,10 +24,10 @@
     <string name="section_language">Bahasa</string>
     <string name="language_system">Default sistem</string>
     <string name="section_about">Tentang</string>
-    <string name="about_created_by">Dibuat oleh Fikri Ardyant</string>
+    <string name="about_created_by">Dibuat oleh @fikriardyant</string>
     <string name="about_version">Versi %1$s</string>
     <string name="about_built_with">Dibangun dengan Kotlin · Jetpack Compose · Material 3</string>
-    <string name="about_copyright">© 2026 Fikri Ardyant</string>
+    <string name="about_copyright">© 2026 @fikriardyant</string>
     <string name="about_github">GitHub</string>
     <string name="close">Tutup</string>
     <string name="profiles_empty">Belum ada profil MAC tersimpan. Ketuk \'Profil Baru\' untuk membuat, atau impor file .db.</string>
@@ -57,4 +57,15 @@
     <string name="msg_export_success">%1$d profil diekspor</string>
     <string name="msg_export_failed">Ekspor gagal: %1$s</string>
     <string name="msg_error_detail">Error: %1$s</string>
+    <string name="tab_speed">Tes Kecepatan</string>
+    <string name="speed_description">Ukur latensi, kecepatan unduh, dan unggah koneksimu.</string>
+    <string name="ping">Ping</string>
+    <string name="download">Unduh</string>
+    <string name="upload">Unggah</string>
+    <string name="start_test">Mulai Tes</string>
+    <string name="cancel_test">Batal</string>
+    <string name="ping_details">Min %1$s · Maks %2$s · Jitter %3$s</string>
+    <string name="msg_speed_done">Tes kecepatan selesai</string>
+    <string name="msg_speed_cancelled">Tes kecepatan dibatalkan</string>
+    <string name="msg_speed_failed">Tes kecepatan gagal: %1$s</string>
 </resources>
