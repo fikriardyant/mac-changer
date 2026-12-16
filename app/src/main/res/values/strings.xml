@@ -1,4 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MAC Changer</string>
+
+    <string name="tab_interfaces">Interfaces</string>
+    <string name="tab_profiles">Profiles</string>
+    <string name="tab_settings">Settings</string>
+    <string name="refresh_interfaces_cd">Refresh interfaces</string>
+
+    <string name="no_interfaces">No network interfaces detected.</string>
+    <string name="retry">Retry</string>
+    <string name="current_mac">Current MAC</string>
+    <string name="new_mac">New MAC</string>
+    <string name="randomize_mac">Randomize MAC</string>
+    <string name="save_as_profile">Save as Profile</string>
+    <string name="set_mac">Set MAC</string>
+
+    <string name="root_compatibility">Root &amp; Compatibility</string>
+    <string name="run_checks">Run Checks</string>
+    <string name="companion_tools">Companion Tools (Android 12+ LSPosed)</string>
+    <string name="open_link_cd">Open %1$s link</string>
+    <string name="preferences">Preferences</string>
+    <string name="wifi_only_title">Wi-Fi interfaces only</string>
+    <string name="wifi_only_desc">Show only wlan* / wifi* interfaces on Home</string>
+    <string name="restore_boot_title">Restore last MAC on boot</string>
+    <string name="restore_boot_desc">Re-apply the last spoofed MAC after reboot</string>
+
+    <string name="section_language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="section_about">About</string>
+    <string name="about_created_by">Created by Fikri Ardyant</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_built_with">Built with Kotlin · Jetpack Compose · Material 3</string>
+    <string name="about_copyright">© 2026 Fikri Ardyant</string>
+    <string name="about_github">GitHub</string>
+    <string name="close">Close</string>
+
+    <string name="profiles_empty">No saved MAC profiles yet. Tap \'New Profile\' to create one, or import a .db file.</string>
+    <string name="new_profile">New Profile</string>
+    <string name="import_db">Import DB</string>
+    <string name="export_db">Export DB</string>
+    <string name="edit_profile_cd">Edit Profile</string>
+    <string name="delete_profile_cd">Delete Profile</string>
+
+    <string name="editor_new_title">New MAC Profile</string>
+    <string name="editor_edit_title">Edit MAC Profile</string>
+    <string name="editor_name_label">Profile Name</string>
+    <string name="editor_name_hint">e.g. 5001 or Office Wi-Fi</string>
+    <string name="editor_interface_label">Interface</string>
+    <string name="editor_invalid_interface">Invalid interface name</string>
+    <string name="editor_mac_label">MAC Address</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="msg_mac_applied">MAC applied to %1$s: %2$s</string>
+    <string name="msg_mac_reverted">Android reverted %1$s to %2$s. Check MACsposed/Libresposed in Settings.</string>
+    <string name="msg_mac_failed">Failed to set MAC: %1$s</string>
+    <string name="msg_profile_saved">Saved profile \'%1$s\'</string>
+    <string name="msg_profile_save_failed">Could not save profile</string>
+    <string name="msg_profile_deleted">Deleted profile \'%1$s\'</string>
+    <string name="msg_import_success">Import complete: %1$d profiles imported, %2$d duplicates skipped, %3$d invalid MACs skipped, %4$d devices without a passing Wi-Fi test skipped.</string>
+    <string name="msg_import_failed">Import failed: %1$s</string>
+    <string name="msg_export_none">No profiles to export</string>
+    <string name="msg_export_success">Exported %1$d profiles</string>
+    <string name="msg_export_failed">Export failed: %1$s</string>
+    <string name="msg_error_detail">Error: %1$s</string>
 </resources>

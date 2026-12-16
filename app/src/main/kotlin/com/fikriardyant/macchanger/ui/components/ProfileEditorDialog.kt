@@ -1,4 +1,6 @@
 package com.fikriardyant.macchanger.ui.components
+import androidx.compose.ui.res.stringResource
+import com.fikriardyant.macchanger.R
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -50,15 +52,15 @@ fun ProfileEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(text = if (initialProfile == null) "New MAC Profile" else "Edit MAC Profile")
+            Text(text = if (initialProfile == null) stringResource(R.string.editor_new_title) else stringResource(R.string.editor_edit_title))
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Profile Name") },
-                    placeholder = { Text("e.g. 5001 or Office Wi-Fi") },
+                    label = { Text(stringResource(R.string.editor_name_label)) },
+                    placeholder = { Text(stringResource(R.string.editor_name_hint)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -66,11 +68,11 @@ fun ProfileEditorDialog(
                 OutlinedTextField(
                     value = iface,
                     onValueChange = { iface = it },
-                    label = { Text("Interface") },
+                    label = { Text(stringResource(R.string.editor_interface_label)) },
                     placeholder = { Text("wlan0") },
                     isError = iface.isNotBlank() && !ifaceValid,
                     supportingText = if (iface.isNotBlank() && !ifaceValid) {
-                        { Text("Invalid interface name") }
+                        { Text(stringResource(R.string.editor_invalid_interface)) }
                     } else null,
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -83,7 +85,7 @@ fun ProfileEditorDialog(
                     OutlinedTextField(
                         value = mac,
                         onValueChange = { mac = it.uppercase() },
-                        label = { Text("MAC Address") },
+                        label = { Text(stringResource(R.string.editor_mac_label)) },
                         textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
                         isError = mac.isNotBlank() && macValidation is MacValidationResult.Invalid,
                         supportingText = if (mac.isNotBlank() && macValidation is MacValidationResult.Invalid) {
@@ -95,7 +97,7 @@ fun ProfileEditorDialog(
                     IconButton(onClick = { mac = MacAddress.generateRandom() }) {
                         Icon(
                             imageVector = Icons.Filled.Shuffle,
-                            contentDescription = "Randomize MAC"
+                            contentDescription = stringResource(R.string.randomize_mac)
                         )
                     }
                 }
@@ -108,12 +110,12 @@ fun ProfileEditorDialog(
                 },
                 enabled = canSave
             ) {
-                Text("Save")
+                Text(stringResource(R.string.save))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
             }
         }
     )

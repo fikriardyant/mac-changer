@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Splash entrance animation ("explode from the center", <= 1000 ms):
+  router pops from a dot with overshoot, rotation arrows sweep in
+  scaling up while rotating to rest, Wi-Fi signal arcs pop last.
+-->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android">
+    <drawable android:name="@drawable/ic_splash_logo" />
+
+    <target
+        android:name="router"
+        android:animation="@drawable/avd_router_scale_x" />
+    <target
+        android:name="router"
+        android:animation="@drawable/avd_router_scale_y" />
+
+    <target
+        android:name="arrows"
+        android:animation="@drawable/avd_arrows_scale_x" />
+    <target
+        android:name="arrows"
+        android:animation="@drawable/avd_arrows_scale_y" />
+    <target
+        android:name="arrows"
+        android:animation="@drawable/avd_arrows_rotation" />
+
+    <target
+        android:name="signal"
+        android:animation="@drawable/avd_signal_scale_x" />
+    <target
+        android:name="signal"
+        android:animation="@drawable/avd_signal_scale_y" />
+</animated-vector>

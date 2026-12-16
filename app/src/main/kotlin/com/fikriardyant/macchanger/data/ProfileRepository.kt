@@ -60,6 +60,35 @@ class ProfileRepository(private val context: Context) {
         return Result.success(saved)
     }
 
+    /**
+     * Persists imported profiles in a single DataStore transaction, so the
+     * whole batch lands durably (survives process death) or not at all.
+     * Profiles whose MAC is already saved are skipped.
+     * Returns the number of profiles actually added.
+     */
+    suspend fun importProfiles(candidates: List<MacProfile>): Int {
+        if (candidates.isEmpty()) return 0
+        var added = 0
+        context.macChangerDataStore.edit { prefs ->
+            added = 0
+            val current = ProfileStoreSerializer.decode(prefs[profilesKey].orEmpty())
+                .getOrDefault(emptyList())
+                .toMutableList()
+            val existingMacs = current.mapTo(mutableSetOf()) { it.macAddress.uppercase() }
+            for (candidate in candidates) {
+                val valid = MacAddress.validate(candidate.macAddress)
+                    as? MacValidationResult.Valid ?: continue
+                if (!existingMacs.add(valid.normalized)) continue
+                current += candidate.copy(macAddress = valid.normalized)
+                added++
+            }
+            if (added > 0) {
+                prefs[profilesKey] = ProfileStoreSerializer.encode(current)
+            }
+        }
+        return added
+    }
+
     suspend fun deleteProfile(profileId: String) {
         context.macChangerDataStore.edit { prefs ->
             val updated = ProfileStoreSerializer.decode(prefs[profilesKey].orEmpty())

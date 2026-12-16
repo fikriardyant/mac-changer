@@ -1,14 +1,20 @@
 package com.fikriardyant.macchanger.ui
 
 import android.app.Application
+import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.fikriardyant.macchanger.R
 import com.fikriardyant.macchanger.data.AndroidCompatibilityChecker
+import com.fikriardyant.macchanger.data.AppLocaleStore
+import com.fikriardyant.macchanger.data.DeviceDatabaseIO
 import com.fikriardyant.macchanger.data.MacApplyResult
 import com.fikriardyant.macchanger.data.MacSpooferRepository
 import com.fikriardyant.macchanger.data.ProfileRepository
 import com.fikriardyant.macchanger.data.SettingsRepository
 import com.fikriardyant.macchanger.core.CompatibilityReport
+import com.fikriardyant.macchanger.core.DeviceProfileMapper
 import com.fikriardyant.macchanger.core.MacAddress
 import com.fikriardyant.macchanger.core.MacProfile
 import com.fikriardyant.macchanger.core.NetworkInterfaceInfo
@@ -21,7 +27,15 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** A localizable snackbar message: a string resource plus format args. */
+data class UiEvent(
+    @StringRes val messageRes: Int,
+    val args: List<Any> = emptyList()
+)
 
 data class MainUiState(
     val interfaces: List<NetworkInterfaceInfo> = emptyList(),
@@ -33,6 +47,8 @@ data class MainUiState(
     val isLoadingInterfaces: Boolean = false,
     val isCheckingCompatibility: Boolean = false,
     val isApplyingMac: Boolean = false,
+    val isImportExportBusy: Boolean = false,
+    val appLanguageCode: String = "",
     val interfaceError: String? = null
 )
 
@@ -43,6 +59,8 @@ private data class InternalState(
     val isLoadingInterfaces: Boolean = false,
     val isCheckingCompatibility: Boolean = false,
     val isApplyingMac: Boolean = false,
+    val isImportExportBusy: Boolean = false,
+    val appLanguageCode: String = "",
     val interfaceError: String? = null
 )
 
@@ -52,9 +70,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val settingsRepo = SettingsRepository(application)
     private val compatibilityChecker = AndroidCompatibilityChecker(application)
 
-    private val internalState = MutableStateFlow(InternalState())
-    private val _events = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    val events: SharedFlow<String> = _events.asSharedFlow()
+    private val internalState = MutableStateFlow(
+        InternalState(appLanguageCode = AppLocaleStore.get(application))
+    )
+    private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 4)
+    val events: SharedFlow<UiEvent> = _events.asSharedFlow()
 
     val uiState: StateFlow<MainUiState> = combine(
         internalState,
@@ -72,6 +92,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             isLoadingInterfaces = internal.isLoadingInterfaces,
             isCheckingCompatibility = internal.isCheckingCompatibility,
             isApplyingMac = internal.isApplyingMac,
+            isImportExportBusy = internal.isImportExportBusy,
+            appLanguageCode = internal.appLanguageCode,
             interfaceError = internal.interfaceError
         )
     }.stateIn(
@@ -129,15 +151,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             when (val result = spooferRepo.applyMac(interfaceName, macAddress)) {
                 is MacApplyResult.Success -> {
                     settingsRepo.saveLastApplied(interfaceName, result.appliedMac)
-                    _events.tryEmit("MAC applied to $interfaceName: ${result.appliedMac}")
+                    _events.tryEmit(UiEvent(R.string.msg_mac_applied, listOf(interfaceName, result.appliedMac)))
                 }
                 is MacApplyResult.RevertedByAndroid -> {
                     _events.tryEmit(
-                        "Android reverted $interfaceName to ${result.actualMac}. Check MACsposed/Libresposed in Settings."
+                        UiEvent(R.string.msg_mac_reverted, listOf(interfaceName, result.actualMac))
                     )
                 }
                 is MacApplyResult.Error -> {
-                    _events.tryEmit("Failed to set MAC: ${result.message}")
+                    _events.tryEmit(UiEvent(R.string.msg_mac_failed, listOf(result.message)))
                 }
             }
             internalState.value = internalState.value.copy(isApplyingMac = false)
@@ -149,10 +171,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             profileRepo.saveProfile(id, name, interfaceName, macAddress)
                 .onSuccess { saved ->
-                    _events.tryEmit("Saved profile '${saved.name}'")
+                    _events.tryEmit(UiEvent(R.string.msg_profile_saved, listOf(saved.name)))
                 }
                 .onFailure { err ->
-                    _events.tryEmit(err.message ?: "Could not save profile")
+                    _events.tryEmit(err.message?.let { UiEvent(R.string.msg_error_detail, listOf(it)) } ?: UiEvent(R.string.msg_profile_save_failed))
                 }
         }
     }
@@ -160,7 +182,85 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun deleteProfile(profile: MacProfile) {
         viewModelScope.launch {
             profileRepo.deleteProfile(profile.id)
-            _events.tryEmit("Deleted profile '${profile.name}'")
+            _events.tryEmit(UiEvent(R.string.msg_profile_deleted, listOf(profile.name)))
+        }
+    }
+
+    /**
+     * Imports passed devices from a desktop `.db` picked via the system file
+     * picker. The picker grants temporary read access to that single file,
+     * so no storage permission is needed. Profiles are saved in one
+     * DataStore transaction before the success count is shown.
+     */
+    fun importFromUri(uri: Uri) {
+        viewModelScope.launch {
+            internalState.value = internalState.value.copy(isImportExportBusy = true)
+            try {
+                val readResult = withContext(Dispatchers.IO) {
+                    DeviceDatabaseIO.readDevices(getApplication(), uri)
+                }
+                readResult.fold(
+                    onSuccess = { read ->
+                        val interfaceName =
+                            internalState.value.interfaces.firstOrNull()?.name ?: "wlan0"
+                        val existingMacs = profileRepo.profiles.first().map { it.macAddress }
+                        val outcome = DeviceProfileMapper.buildProfiles(
+                            rows = read.rows,
+                            passedMacs = read.passedMacs,
+                            existingMacs = existingMacs.toSet(),
+                            interfaceName = interfaceName
+                        )
+                        val added = profileRepo.importProfiles(outcome.profiles)
+                        val duplicates =
+                            outcome.skippedDuplicateMac + (outcome.profiles.size - added)
+                        _events.tryEmit(
+                            UiEvent(
+                                R.string.msg_import_success,
+                                listOf(
+                                    added,
+                                    duplicates,
+                                    outcome.skippedInvalidMac,
+                                    outcome.skippedNotPassed
+                                )
+                            )
+                        )
+                    },
+                    onFailure = { err ->
+                        _events.tryEmit(
+                            UiEvent(R.string.msg_import_failed, listOf(err.message ?: ""))
+                        )
+                    }
+                )
+            } finally {
+                internalState.value = internalState.value.copy(isImportExportBusy = false)
+            }
+        }
+    }
+
+    /** Exports all saved profiles to a desktop-compatible `.db` chosen via CreateDocument. */
+    fun exportToUri(uri: Uri) {
+        viewModelScope.launch {
+            internalState.value = internalState.value.copy(isImportExportBusy = true)
+            try {
+                val profiles = profileRepo.profiles.first()
+                if (profiles.isEmpty()) {
+                    _events.tryEmit(UiEvent(R.string.msg_export_none))
+                    return@launch
+                }
+                val result = withContext(Dispatchers.IO) {
+                    DeviceDatabaseIO.writeDevices(getApplication(), uri, profiles)
+                }
+                result.fold(
+                    onSuccess = { count -> _events.tryEmit(UiEvent(R.string.msg_export_success, listOf(count))) },
+                    onFailure = { err ->
+                        _events.tryEmit(
+                            UiEvent(R.string.msg_export_failed, listOf(err.message ?: ""))
+                        )
+                    }
+                )
+            } finally {
+                internalState.value = internalState.value.copy(isImportExportBusy = false)
+            }
         }
     }
 
@@ -173,6 +273,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 isCheckingCompatibility = false
             )
         }
+    }
+
+    /** Persists the in-app language; the Activity recreates itself to apply it. */
+    fun setAppLanguage(code: String) {
+        AppLocaleStore.set(getApplication(), code)
+        internalState.value = internalState.value.copy(appLanguageCode = code)
     }
 
     fun setWifiOnly(enabled: Boolean) {

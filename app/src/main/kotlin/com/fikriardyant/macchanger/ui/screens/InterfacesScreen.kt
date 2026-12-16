@@ -1,4 +1,6 @@
 package com.fikriardyant.macchanger.ui.screens
+import androidx.compose.ui.res.stringResource
+import com.fikriardyant.macchanger.R
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,7 +88,7 @@ fun InterfacesScreen(
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = uiState.interfaceError ?: "No network interfaces detected.",
+                    text = uiState.interfaceError ?: stringResource(R.string.no_interfaces),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -94,7 +96,7 @@ fun InterfacesScreen(
                 Button(onClick = onRefresh) {
                     Icon(Icons.Filled.Refresh, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Retry")
+                    Text(stringResource(R.string.retry))
                 }
             }
         }
@@ -175,7 +177,7 @@ private fun InterfaceCard(
 
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "Current MAC",
+                    text = stringResource(R.string.current_mac),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -202,7 +204,7 @@ private fun InterfaceCard(
                 OutlinedTextField(
                     value = draftMac,
                     onValueChange = onDraftMacChange,
-                    label = { Text("New MAC") },
+                    label = { Text(stringResource(R.string.new_mac)) },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = FontFamily.Monospace),
                     isError = draftMac.isNotBlank() && !isValid,
                     supportingText = if (draftMac.isNotBlank() && validation is MacValidationResult.Invalid) {
@@ -214,13 +216,13 @@ private fun InterfaceCard(
                 IconButton(onClick = onRandomize) {
                     Icon(
                         imageVector = Icons.Filled.Shuffle,
-                        contentDescription = "Randomize MAC"
+                        contentDescription = stringResource(R.string.randomize_mac)
                     )
                 }
                 IconButton(onClick = onSaveProfile, enabled = isValid) {
                     Icon(
                         imageVector = Icons.Filled.BookmarkAdd,
-                        contentDescription = "Save as Profile"
+                        contentDescription = stringResource(R.string.save_as_profile)
                     )
                 }
             }
@@ -235,7 +237,7 @@ private fun InterfaceCard(
                 ) {
                     Icon(Icons.Filled.Check, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Set MAC")
+                    Text(stringResource(R.string.set_mac))
                 }
             }
         }

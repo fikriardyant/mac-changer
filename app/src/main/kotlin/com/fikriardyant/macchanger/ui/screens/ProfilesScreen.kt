@@ -1,5 +1,10 @@
 package com.fikriardyant.macchanger.ui.screens
+import androidx.compose.ui.res.stringResource
+import com.fikriardyant.macchanger.R
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +22,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -45,8 +52,19 @@ fun ProfilesScreen(
     onApplyProfile: (MacProfile) -> Unit,
     onSaveProfile: (id: String?, name: String, interfaceName: String, macAddress: String) -> Unit,
     onDeleteProfile: (MacProfile) -> Unit,
+    onImportUri: (Uri) -> Unit,
+    onExportUri: (Uri) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // System file pickers (SAF): Android grants temporary per-file access,
+    // so no storage permission needs to be requested by the app.
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> uri?.let(onImportUri) }
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri -> uri?.let(onExportUri) }
+
     var editingProfile by remember { mutableStateOf<MacProfile?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
 
@@ -73,7 +91,15 @@ fun ProfilesScreen(
         )
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    Column(modifier = modifier.fillMaxSize()) {
+        ImportExportRow(
+            isBusy = uiState.isImportExportBusy,
+            hasProfiles = uiState.profiles.isNotEmpty(),
+            onImportClick = { importLauncher.launch(arrayOf("*/*")) },
+            onExportClick = { exportLauncher.launch("mac_changer_profiles.db") }
+        )
+
+    Box(modifier = Modifier.weight(1f)) {
         if (uiState.profiles.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -82,7 +108,7 @@ fun ProfilesScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "No saved MAC profiles yet. Tap 'New Profile' to create one.",
+                    text = stringResource(R.string.profiles_empty),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -108,11 +134,46 @@ fun ProfilesScreen(
         ExtendedFloatingActionButton(
             onClick = { showCreateDialog = true },
             icon = { Icon(Icons.Filled.Add, contentDescription = null) },
-            text = { Text("New Profile") },
+            text = { Text(stringResource(R.string.new_profile)) },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp)
         )
+    }
+    }
+}
+
+@Composable
+private fun ImportExportRow(
+    isBusy: Boolean,
+    hasProfiles: Boolean,
+    onImportClick: () -> Unit,
+    onExportClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        FilledTonalButton(
+            onClick = onImportClick,
+            enabled = !isBusy,
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Filled.FileUpload, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.import_db))
+        }
+        FilledTonalButton(
+            onClick = onExportClick,
+            enabled = !isBusy && hasProfiles,
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Filled.FileDownload, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(stringResource(R.string.export_db))
+        }
     }
 }
 
@@ -159,12 +220,12 @@ private fun ProfileCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(onClick = onEdit) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Edit Profile")
+                    Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.edit_profile_cd))
                 }
                 IconButton(onClick = onDelete) {
                     Icon(
                         Icons.Filled.Delete,
-                        contentDescription = "Delete Profile",
+                        contentDescription = stringResource(R.string.delete_profile_cd),
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
@@ -175,7 +236,7 @@ private fun ProfileCard(
                 ) {
                     Icon(Icons.Filled.Check, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Set MAC")
+                    Text(stringResource(R.string.set_mac))
                 }
             }
         }

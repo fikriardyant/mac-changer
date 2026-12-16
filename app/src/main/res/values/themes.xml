@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.MacChanger" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Android 12+ splash (compat via androidx.core:core-splashscreen):
+         animated icon plays the AVD once at launch, then the window
+         switches to Theme.MacChanger. Background matches the launcher
+         icon's soft teal so the handoff to the adaptive icon is seamless. -->
+    <style name="Theme.MacChanger.Splash" parent="Theme.SplashScreen">
+        <item name="postSplashScreenTheme">@style/Theme.MacChanger</item>
+        <item name="windowSplashScreenBackground">#B1DED9</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/avd_splash_logo</item>
+        <item name="windowSplashScreenAnimationDuration">950</item>
+    </style>
 </resources>
